@@ -1,0 +1,73 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "TAD Signing SDK",
+  "projectDescription": "An iOS SDK for biometric face authentication and passkey-based document signing in banking and fintech applications.",
+  "theme": "luma",
+  "primaryColor": "#0A6EBD",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "configuration"
+            ]
+          },
+          {
+            "group": "Integration Guide",
+            "pages": [
+              "guides/registration",
+              "guides/signing",
+              "guides/handling-results",
+              "guides/security"
+            ]
+          },
+          {
+            "group": "Requirements & Setup",
+            "pages": [
+              "setup/requirements",
+              "setup/permissions",
+              "setup/associated-domains"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/tad-signing-view-controller",
+              "api/tad-signing-config",
+              "api/tad-signing-mode",
+              "api/tad-signing-result"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Face liveness detection for biometric identity verification",
+    "Passkey-based registration and signing via WebAuthn/FIDO2",
+    "Drop-in UIViewController for seamless iOS integration",
+    "JWT result token for backend verification",
+    "ES512 public key cryptography for secure communication",
+    "Associated domains (webcredentials) support for passkey binding"
+  ],
+  "publicApiSurface": [
+    "TadSigningViewController(config:bankId:dto:mode:completion:)",
+    "TadSigningConfig(apiBaseUrl:publicKeyPem:rpId:serviceName:blockProxy:)",
+    "TadSigningMode.register",
+    "TadSigningMode.sign",
+    "TadSigningResult.success(jwt:requestId:)",
+    "TadSigningResult.failure(code:message:)"
+  ]
+}

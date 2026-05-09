@@ -1,0 +1,122 @@
+---
+title: "Sign documents with passkey authentication"
+description: "Present TadSigningViewController in .sign mode to authenticate a user with their passkey and receive a signed JWT for backend verification."
+---
+
+The signing flow authenticates a previously registered user by prompting them to satisfy their stored FIDO2 passkey — typically via Face ID or device biometrics — and returns an ES512-signed JWT along with a `requestId`. Your backend verifies the JWT using the ES512 public key to confirm the user's identity before accepting the signing action.
+
+## What signing does
+
+1. **Passkey authentication** — the SDK locates the credential stored during registration (bound to your `rpId`) and asks the OS to authorize it via Face ID or device unlock.
+2. **JWT issuance** — once the passkey challenge is satisfied, the backend issues an ES512-signed JWT containing the user's identity claim.
+3. **Result delivery** — your completion handler receives both the `jwt` string and a `requestId` you can use for audit purposes.
+
+## Required inputs
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `bankId` | `String` | Must match the identifier used at registration exactly. |
+| `dto` | `[String: String]` | Optional extra fields (e.g. `["otp": otp]`). Pass `[:]` if unused. |
+| `config` | `TadSigningConfig` | Same `TadSigningConfig` instance used for registration. |
+| `mode` | `TadSigningMode` | Must be `.sign` for the signing flow. |
+
+## Presenting the view controller
+
+<Steps>
+  <Step title="Build the dto payload">
+    Construct the optional dictionary. Include an OTP when your flow requires a second factor alongside the passkey.
+
+    ```swift
+    let dto = otp.isEmpty ? [:] : ["otp": otp]
+    ```
+  </Step>
+
+  <Step title="Instantiate TadSigningViewController in .sign mode">
+    Create the view controller with `mode: .sign`. The `bankId` must be the same value supplied during registration — the SDK uses it to locate the correct passkey.
+
+    ```swift
+    let signingVC = TadSigningViewController(
+        config:  SDKConfig.shared,
+        bankId:  bankId,
+        dto:     dto,
+        mode:    .sign
+    ) { signingResult in
+        isLoading = false
+        switch signingResult {
+        case .success(let jwt, let requestId):
+            print("Signed. requestId: \(requestId)")
+            print("JWT: \(jwt)")
+        case .failure(let code, let message):
+            print("Error \(code.rawValue): \(message)")
+        }
+    }
+    ```
+  </Step>
+
+  <Step title="Resolve the top view controller">
+    Walk the presentation chain to find the currently active `UIViewController`.
+
+    ```swift
+    private func topViewController() -> UIViewController? {
+        guard let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive }),
+              let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController
+        else { return nil }
+
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+        return top
+    }
+    ```
+  </Step>
+
+  <Step title="Present the view controller">
+    Set your loading state, then present `signingVC` modally. The SDK handles passkey selection and OS-level biometric prompts automatically.
+
+    ```swift
+    guard let vc = topViewController() else { return }
+    isLoading = true
+    vc.present(signingVC, animated: true)
+    ```
+  </Step>
+</Steps>
+
+## Handling the result
+
+On success, both `jwt` and `requestId` are populated. The demo app displays them together:
+
+```swift
+switch signingResult {
+case .success(let jwt, let requestId):
+    resultColor = .green
+    result = "✅ Signed\nrequestId: \(requestId)\n\nJWT:\n\(jwt)"
+case .failure(let code, let message):
+    resultColor = .red
+    result = "❌ \(code.rawValue)\n\(message)"
+}
+```
+
+Send the `jwt` to your backend for verification. The `requestId` can be stored alongside the signing event for auditing.
+
+<Tip>
+Always verify the JWT on your backend before trusting it. Use the ES512 public key from `TadSigningConfig.publicKeyPem` to verify the signature with your preferred JWT library. A JWT that fails signature verification should be rejected regardless of its claims. See the [security model](/guides/security) page for key management details.
+</Tip>
+
+## Difference from registration
+
+| | Registration (`.register`) | Signing (`.sign`) |
+|--|--|--|
+| Face liveness check | Yes | No — passkey satisfies authentication |
+| Passkey created | Yes | No — existing passkey is used |
+| `jwt` in result | Empty string | Populated ES512-signed JWT |
+| `requestId` in result | Populated | Populated |
+
+## Permissions
+
+Because the signing flow uses the device's stored passkey rather than the camera, no camera permission is required. Face ID is invoked by the OS as part of passkey authorization and uses the existing `NSFaceIDUsageDescription` key you declared during setup:
+
+```xml
+<key>NSFaceIDUsageDescription</key>
+<string>Used to secure your Passkey during registration and sign-in</string>
+```

@@ -1,0 +1,101 @@
+---
+title: "TadSigningConfig"
+description: "TadSigningConfig holds the API endpoint, ES512 public key, WebAuthn relying party ID, and service name used by TadSigningViewController."
+---
+
+`TadSigningConfig` is a struct that bundles all environment-specific settings required by the SDK. You create one instance per environment (development, production) and pass it to every `TadSigningViewController` you present.
+
+## Struct declaration
+
+```swift
+struct TadSigningConfig
+```
+
+## Initializer
+
+```swift
+TadSigningConfig(
+    apiBaseUrl: URL,
+    publicKeyPem: String,
+    rpId: String,
+    serviceName: String,
+    blockProxy: Bool
+)
+```
+
+### Parameters
+
+<ParamField path="apiBaseUrl" type="URL" required>
+  Base URL of the TAD signing backend API. All SDK network requests are sent relative to this URL. Example: `URL(string: "https://signing.tadi.uz")!`
+</ParamField>
+
+<ParamField path="publicKeyPem" type="String" required>
+  ES512 public key in PEM format, provided by the backend team. The SDK uses this key to verify the integrity of responses from the signing service. The string must include the `-----BEGIN PUBLIC KEY-----` and `-----END PUBLIC KEY-----` header and footer lines.
+</ParamField>
+
+<ParamField path="rpId" type="String" required>
+  WebAuthn relying party ID. This must exactly match the domain listed in your app's Associated Domains entitlement (`webcredentials:<rpId>`). Passkey creation and assertion will fail if these values do not match.
+</ParamField>
+
+<ParamField path="serviceName" type="String" required>
+  A string identifier for this app or service, sent to the backend to distinguish traffic sources. Use a consistent, lowercase, hyphen-separated identifier such as `"tad-signing-demo"`.
+</ParamField>
+
+<ParamField path="blockProxy" type="Bool" required>
+  When `true`, the SDK blocks requests routed through an HTTP proxy. Set this to `true` in production to prevent traffic interception. You may set it to `false` during local development when you need to inspect network traffic.
+</ParamField>
+
+## Example
+
+The following is the full configuration from the demo app's `SDKConfig.swift`:
+
+```swift
+import Foundation
+import TadSigningSDK
+
+// Replace publicKeyPem with the ES512 public key provided by the backend team.
+// Replace rpId and apiBaseUrl with the production values from your .env config.
+enum SDKConfig {
+    static let shared = TadSigningConfig(
+        apiBaseUrl: URL(string: "https://signing.tadi.uz")!,
+        publicKeyPem: """
+        -----BEGIN PUBLIC KEY-----
+        MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQANTC0w0ACO79+hPYfK5fEF9nAAztI
+        zpD8M0UTyR4ON5DeT3nKY12noi9PVVCIK1uwImeqsWx56cc7kMmWC99RKV0Az3JC
+        Zq5gRExuUzk+aWcoG3DppFy2hCwEVeuDTENz0P5Rhx/BBJ8Q4jWVOM2AM2W3SQ/q
+        1nG5s8ixxX2BnPBTQ7w=
+        -----END PUBLIC KEY-----
+        """,
+        rpId: "signing.tadi.uz",
+        serviceName: "tad-signing-demo",
+        blockProxy: true
+    )
+}
+```
+
+<Warning>
+  Never ship the demo public key shown above in a production app. Obtain your ES512 public key from your backend team and store it in your app's secure configuration. Exposing the wrong key can allow spoofed responses to pass verification.
+</Warning>
+
+<Tip>
+  Declare your configuration as a `static let` on a dedicated type (as shown above with `SDKConfig.shared`) so it is initialized once and reused across every `TadSigningViewController` presentation in the app.
+</Tip>
+
+## Associated Domains requirement
+
+The `rpId` you pass here must appear in your app's Associated Domains entitlement. In `project.yml` or Xcode's Signing & Capabilities tab, add:
+
+```text
+webcredentials:<rpId>
+```
+
+For example, with `rpId: "signing.tadi.uz"`:
+
+```yaml
+entitlements:
+  properties:
+    com.apple.developer.associated-domains:
+      - webcredentials:signing.tadi.uz
+```
+
+The matching `apple-app-site-association` file must also be served at `https://<rpId>/.well-known/apple-app-site-association`.

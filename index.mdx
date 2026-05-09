@@ -1,133 +1,61 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "TAD Signing SDK: Biometric Face Auth for iOS"
+description: "Add passkey-based document signing and face liveness verification to your iOS banking or fintech app with a single drop-in UIViewController."
 ---
 
-## Setting up
+TAD Signing SDK lets you integrate biometric face authentication and cryptographic document signing into iOS banking and fintech applications. It handles face liveness detection, WebAuthn/FIDO2 passkey management, and JWT-signed result tokens — all through a single `TadSigningViewController` you present modally.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get the SDK integrated and running in your iOS app in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Configuration" icon="gear" href="/configuration">
+    Set up your API endpoint, public key, and relying party ID.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Integration Guide" icon="code" href="/guides/registration">
+    Walk through registration and signing flows end to end.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="book" href="/api/tad-signing-view-controller">
+    Full reference for all public SDK types and initializers.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+TAD Signing SDK provides two modes — **Register** and **Sign** — that map directly to FIDO2 passkey operations. During registration, the user's face is verified for liveness and a passkey is created and bound to your service. During signing, the passkey is used to authenticate and produce a signed JWT you can verify server-side.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Install the SDK">
+    Add `TadSigningSDK` as a Swift Package dependency in your Xcode project.
+  </Step>
+  <Step title="Configure the SDK">
+    Create a `TadSigningConfig` with your API base URL, ES512 public key, and relying party ID.
+  </Step>
+  <Step title="Present the view controller">
+    Instantiate `TadSigningViewController` with a bank user ID, optional OTP data, and a mode (`.register` or `.sign`), then present it modally.
+  </Step>
+  <Step title="Handle the result">
+    In the completion callback, handle `.success(jwt:requestId:)` to get the signed JWT, or `.failure(code:message:)` to display errors.
+  </Step>
+</Steps>
 
-## Make your content agent ready
+## Key features
 
-Make your docs work for humans and AI agents alike.
+<CardGroup cols={2}>
+  <Card title="Face liveness detection" icon="face-viewfinder">
+    Real-time liveness checks prevent spoofing with photos or replays during biometric sign-in.
+  </Card>
+  <Card title="WebAuthn / FIDO2 passkeys" icon="key">
+    Passkeys are bound to your domain via Associated Domains, eliminating password-based risk.
+  </Card>
+  <Card title="JWT result tokens" icon="shield-check">
+    Every completed operation returns a signed JWT for backend verification via ES512.
+  </Card>
+  <Card title="Drop-in UIViewController" icon="window">
+    The full biometric UI is encapsulated in one view controller — no custom UI required.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  TAD Signing SDK requires iOS 16.0 or later and an Xcode project configured with Associated Domains for WebAuthn passkey binding.
+</Note>

@@ -1,0 +1,88 @@
+---
+title: "Configure iOS permissions for face auth"
+description: "Add NSCameraUsageDescription and NSFaceIDUsageDescription to your Info.plist to enable face liveness detection and Face ID during signing."
+---
+
+The TAD Signing SDK uses the device camera for face liveness detection and Face ID for passkey operations. iOS requires you to declare the reason for both accesses in your `Info.plist` before your app is allowed to request them. If either key is missing, iOS will terminate your app at the point where the permission is first requested.
+
+<Warning>
+  Both `NSCameraUsageDescription` and `NSFaceIDUsageDescription` are required. Omitting either one causes a runtime crash when the SDK attempts to start face liveness detection or a passkey operation.
+</Warning>
+
+## Required permission strings
+
+| Key | Value |
+|---|---|
+| `NSCameraUsageDescription` | `Required for face liveness check during biometric sign-in` |
+| `NSFaceIDUsageDescription` | `Used to secure your Passkey during registration and sign-in` |
+
+## Adding permissions to Info.plist
+
+<Steps>
+  <Step title="Open your Info.plist">
+    In Xcode, select your target, go to **Info**, and click the **+** button to add a new key. Alternatively, right-click `Info.plist` in the file navigator and choose **Open As → Source Code**.
+  </Step>
+  <Step title="Add the camera usage description">
+    Add the `NSCameraUsageDescription` key with the exact string shown below. The string is displayed to the user in the system permission prompt.
+
+    ```xml
+    <key>NSCameraUsageDescription</key>
+    <string>Required for face liveness check during biometric sign-in</string>
+    ```
+  </Step>
+  <Step title="Add the Face ID usage description">
+    Add the `NSFaceIDUsageDescription` key directly below the camera key.
+
+    ```xml
+    <key>NSFaceIDUsageDescription</key>
+    <string>Used to secure your Passkey during registration and sign-in</string>
+    ```
+  </Step>
+  <Step title="Set the encryption export flag">
+    Add `ITSAppUsesNonExemptEncryption` and set it to `false`. This tells the App Store that your app uses only standard OS-level encryption and does not require an export compliance declaration.
+
+    ```xml
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    ```
+  </Step>
+</Steps>
+
+## Complete Info.plist snippet
+
+The following block shows all three keys together as they appear in the demo app's `Info.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- ... other keys ... -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>NSCameraUsageDescription</key>
+    <string>Required for face liveness check during biometric sign-in</string>
+    <key>NSFaceIDUsageDescription</key>
+    <string>Used to secure your Passkey during registration and sign-in</string>
+</dict>
+</plist>
+```
+
+## Adding permissions via XcodeGen (project.yml)
+
+If you manage your project with XcodeGen, add the permission strings under the target's `info.properties` block in `project.yml`:
+
+```yaml
+targets:
+  YourApp:
+    info:
+      path: YourApp/Info.plist
+      properties:
+        NSCameraUsageDescription: "Required for face liveness check during biometric sign-in"
+        NSFaceIDUsageDescription: "Used to secure your Passkey during registration and sign-in"
+        ITSAppUsesNonExemptEncryption: false
+```
+
+<Tip>
+  The permission strings shown above are the exact values used in the TAD Signing SDK demo app. You may customise the wording, but keep the description accurate and user-facing — App Review rejects vague or misleading permission strings.
+</Tip>
